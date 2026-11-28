@@ -44,6 +44,11 @@
 ## Sources en ligne
 
 - Openverse limite les requêtes (429 pour la journée si on insiste) et tombe parfois (504) : Mixkit en secours.
+- B-roll : avant le 2026-11-28, la mémoire des plans utilisés ne passait pas d'une vidéo à l'autre (les mêmes plans
+  revenaient au bout de 3 ou 4 vidéos). Elle est maintenant dans `profils/<nom>/broll-historique.json` : si le script
+  dit « aucun profil trouvé », relance avec `--profil`, sinon les répétitions reviennent.
+- B-roll : Mixkit seul a peu de plans verticaux (environ 1 sur 10). Une vidéo 9:16 a besoin des autres sources
+  (Pexels...) ; ne jamais compenser en zoomant un plan 16:9.
 - yt-dlp échoue sur Instagram sans connexion : demander le fichier. Sur YouTube, le mettre à jour en cas d'erreur.
 
 ## Échanges avec l'utilisateur

@@ -60,16 +60,35 @@ La densité (« peu », « régulier », « beaucoup ») se demande **une fois**
 
 ### 2.3 Les requêtes
 
-Pour chaque thème, 3 à 5 requêtes en **anglais**, chacune construite comme **qui + quoi + où** et tirée de la fiche
-contexte : « tired employee at desk at night », « exhausted woman office laptop », « man rubbing eyes computer ». Jamais
-un mot seul. Varie les angles (gros plan, plan large, mains, visage) pour avoir de quoi monter une série.
+Pour chaque thème, **4 à 6 requêtes** en **anglais**, chacune construite comme **qui + quoi + où** et tirée de la
+fiche contexte : « tired employee at desk at night », « exhausted woman office laptop », « man rubbing eyes computer ».
+Jamais un mot seul. **Chaque requête prend un angle différent** : le sujet, l'action, l'objet (« cold coffee cup on
+desk »), le lieu, le gros plan et le plan large, la métaphore (« candle burning out »). Pour une personne qui revient
+souvent sur les mêmes sujets, change aussi les mots d'une vidéo à l'autre : c'est ce qui renouvelle les résultats.
 
 ```powershell
-python <skill>/scripts/broll.py chercher <projet>/travail/broll/fatigue "tired employee at desk at night" "exhausted woman office laptop" "man rubbing eyes computer" --orientation landscape --n 12
+python <skill>/scripts/broll.py chercher <projet>/travail/broll/fatigue "tired employee at desk at night" "exhausted woman office laptop" "man rubbing eyes computer" "cold coffee cup on desk" --orientation portrait --n 12
 ```
 
-Le script rassemble Mixkit et Pexels, écarte les plans déjà utilisés et fabrique des **planches numérotées** avec
-le titre de chaque plan.
+`--orientation` est **obligatoire** et vaut celle de la vidéo : `portrait` (9:16), `landscape` (16:9), `square` (1:1).
+Le script rassemble les sources (2 pages chacune), mélange les sources sur la planche, et écarte tout seul :
+- les plans **d'un autre format** ;
+- les plans utilisés pour cette personne dans ses **10 dernières vidéos** (sa mémoire : `profils/<nom>/broll-historique.json`) ;
+- les **quasi-doublons** (image presque identique à un plan déjà utilisé ou à un autre candidat).
+
+Sur la planche, chaque plan affiche sa source et son format ; certains portent une mention : « même tournage que n°X »
+(n'en prends qu'un par vidéo), « même tournage qu'un plan récent » (évite-le), « déjà vu il y a N vidéos » (en
+dernier recours). Le script dit à la fin combien de plans neufs il reste : **« PEU DE PLANS » = élargis les
+recherches** (autres angles, synonymes), ne te rabats pas sur un autre format.
+
+**Comportements interdits :**
+- **Prendre un plan 16:9 et zoomer dedans pour remplir une vidéo 9:16** (ou l'inverse). C'est du bricolage visible :
+  image floue, sujet coupé. Si, après deux élargissements de la recherche, il manque vraiment un plan, relance avec
+  `--autre-format` : ces plans arrivent en fin de planche, marqués « à mettre en carte ». Pose-les **en carte** (plan
+  entier dans un cadre, fond flou ou couleur du style), jamais zoomés, et **dis-le** à la personne.
+- Reprendre un plan déjà vu par cette personne dans ses 10 dernières vidéos, sauf si elle le demande.
+- Prendre deux plans du même tournage dans une vidéo, ou tous ses plans dans une seule source quand d'autres
+  répondent.
 
 ### 2.4 Choisir en regardant (obligatoire)
 
@@ -87,9 +106,12 @@ motion design, jamais par un plan faible.
 python <skill>/scripts/broll.py prendre <projet>/travail/broll/fatigue <projet>/montage 1 10 11
 ```
 
-Les plans choisis arrivent en HD dans `montage/assets/broll/`, sont crédités dans `CREDITS.md` et notés dans
-`deja-utilises.json` : **jamais deux fois le même plan** dans une vidéo. Pour éviter les répétitions d'une vidéo à
-l'autre, garde aussi la liste dans `profils/<personne>/broll-deja-utilises.json`.
+Les plans choisis arrivent en HD dans `montage/assets/broll/`, sont crédités dans `CREDITS.md` et **inscrits dans la
+mémoire de la personne** (`profils/<nom>/broll-historique.json`, avec l'empreinte de l'image) : ils ne reviendront pas
+dans ses 10 prochaines vidéos. Le profil est trouvé tout seul d'après le chemin du projet ; s'il ne l'est pas, le
+script le dit : relance avec `--profil <atelier>/profils/<nom>`. `broll.py historique` montre ce qui est mémorisé.
+
+Avant de montrer, annonce le bilan en une phrase : « 12 B-rolls, tous nouveaux pour toi, tous en vertical, 2 sources. »
 
 ### 2.5 Montrer avant de monter
 
@@ -100,7 +122,8 @@ dans le journal (« pas de plans trop corporate », « des personnes plus jeunes
 ### 2.6 Poser le B-roll
 
 - Sur le mot qui le nomme, 0,5 à 3 s, en coupe franche ou dans une carte selon le style.
-- Recadre et étalonne-le pour qu'il colle au reste ([image-son.md](image-son.md)).
+- Il est déjà au bon format : ne le recadre que légèrement pour centrer le sujet, jamais pour changer de format.
+- Étalonne-le pour qu'il colle au reste ([image-son.md](image-son.md)).
 - Faux A-roll (format sans visage) : une personne libre qui parle face caméra, dans un téléphone ou une carte, jamais
   présentée comme une vraie personne citée.
 - Supprime les candidats non retenus à la fin (`travail/broll/*/vignettes`).
