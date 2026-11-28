@@ -23,6 +23,8 @@ Le premier résultat doit déjà être bluffant. Tu mets le paquet dès le premi
      chaque profil.
 2. **Vérifie ses styles** : liste les dossiers de `<atelier>/profils/<profil_actif>/styles/`. Une personne peut en
    avoir plusieurs (ses reels, ses pubs, ses tutos...).
+   - **Un fichier `style-*.zip` est dans la conversation** (ou dans `a-monter/`) : c'est un style fourni, installe-le
+     d'abord ([references/partage-style.md](references/partage-style.md) § 2).
    - **Aucun style** : il n'a pas encore de style. Ouvre la page de choix visuelle
      ([references/decouverte-style.md](references/decouverte-style.md) § 2) : « Tu n'as pas encore de style. Je
      t'ouvre une page où tu choisis le tien en cliquant, ou où tu colles une vidéo modèle. »
@@ -53,6 +55,11 @@ où on s'était arrêté (`etape` du profil dans `~/cutora-studio.json`). Annonc
 | 4. Ses rushs et ses consignes | Tu lui demandes de déposer ses rushs dans un dossier, ses B-rolls dans un autre s'il en a, et d'expliquer comment il veut que sa vidéo soit dérushée et montée ; ses spécificités s'ajoutent à son style | [references/depot-et-consignes.md](references/depot-et-consignes.md) |
 | 5. Première vidéo | Montage complet à partir de plusieurs rushs, avec le maximum d'application, aperçu, corrections, export, bilan de goût | [references/methode-montage.md](references/methode-montage.md) |
 
+**Style fourni** : si la personne a reçu un style tout prêt (un fichier `style-*.zip` créé par un monteur, voir
+[references/partage-style.md](references/partage-style.md)), installe-le juste après l'étape 1 : il devient son
+premier style, les étapes 2 et 3 sont passées, on enchaîne sur l'étape 4. Ne lui fais jamais refaire la page de
+choix pour ce style.
+
 Un **autre style** se crée à tout moment : il le dit (« je veux un style pour mes pubs »), tu rouvres la page de
 choix et le nouveau style s'ajoute aux autres. **Modifier un style** : la page se rouvre préremplie avec ce style
 (`choix_serveur.py --style <nom>`), ou il le dit simplement pendant un montage.
@@ -75,6 +82,8 @@ montre le résultat ») : [references/depot-et-consignes.md](references/depot-et
 | donne un lien ou une vidéo « fais comme ça » | Analyser une référence | [references/analyse-reference.md](references/analyse-reference.md) |
 | dépose des rushs (dans `a-monter/` ou en message), une voix off ou un sujet à monter | Monter | [references/methode-montage.md](references/methode-montage.md) puis la fiche de son format |
 | fait une remarque, corrige, dit « j'aime / j'aime pas » | Apprendre | [references/apprentissage.md](references/apprentissage.md) (à CHAQUE remarque, pendant tous les parcours) |
+| dit « emballe mon style », « prépare le style *X* pour un client » | Emballer un style mûr dans un fichier zip | [references/partage-style.md](references/partage-style.md) § 1 |
+| donne un fichier `style-*.zip` ou dit « installe ce style » | Installer un style fourni : il devient le sien, sans page de choix | [references/partage-style.md](references/partage-style.md) § 2 et 3 |
 | dit « bilan », ou une vidéo vient d'être validée | Bilan de goût | [references/apprentissage.md](references/apprentissage.md) § 5 |
 
 Les fiches de fond, à lire quand le montage en a besoin :
@@ -155,6 +164,7 @@ Le moteur de montage est **HyperFrames** (HTML rendu en vidéo, gratuit, local).
   (`kit.css`, `kit.js`) et un plan d'exemple.
 - `musique/catalogue.json` : le catalogue des musiques de fond (liens Mixkit classés et mesurés, sans fichiers
   audio), lu par `scripts/musique.py` ; reconstruit par l'équipe avec `scripts/catalogue_musique.py --mesurer`.
+- `scripts/style_pack.py` : emballer un style mûr dans un zip, et l'installer chez quelqu'un d'autre.
 - `profil-modele/` : les modèles de profil copiés pour chaque nouvelle personne.
 - `scripts/` : outils Python (analyse de référence, transcription, voix off, musique, bruitages, mixage, B-roll, export, serveur de choix).
 - `CREDITS.md` : ce que ce skill reprend d'autres projets libres, et leurs licences.
