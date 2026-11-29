@@ -139,8 +139,10 @@ beaucoup moins cher qu'un montage refait.
 Un style n'est jamais figé : il évolue avec chaque vidéo. Deux façons de le modifier :
 
 1. **Une petite modification** (« le jaune plutôt orange », « titres plus petits », « plus de musique ») : applique-la
-   directement dans `styles/<style>/style.md`, avec la source `(correction du <date>)`, et note-la dans le journal
-   ([apprentissage.md](apprentissage.md)). La vidéo en cours et toutes les suivantes en tiennent compte.
+   directement dans `styles/<style>/style.md`, avec la source `(correction du <date>)`, **et dans la clé
+   correspondante de `choix.json`** si le générateur la lit ([correspondance.md](correspondance.md)), puis note-la
+   dans le journal ([apprentissage.md](apprentissage.md)). La vidéo en cours et toutes les suivantes en tiennent
+   compte.
 2. **Une grosse modification** (« je veux revoir mes couleurs et mes polices », « refais mon style ») : rouvre la
    page **préremplie** avec ce style, en arrière-plan :
 
@@ -152,4 +154,7 @@ Un style n'est jamais figé : il évolue avec chaque vidéo. Deux façons de le 
    l'ancien et le nouveau, et ne reporte dans `style.md` **que ce qui a changé** : les règles apprises en montage
    (acquis, corrections) restent, sauf si la nouvelle page les contredit explicitement (dans ce cas, demande).
 
-`style.md` est la référence du style ; `choix.json` est seulement ce qu'il a cliqué un jour sur la page.
+`style.md` est la référence du style (il dit tout, avec la source de chaque ligne). `choix.json` est ce que le
+générateur de montage lit : les deux doivent toujours dire la même chose pour les clés de
+[correspondance.md](correspondance.md). En cas d'écart, la règle la plus récente gagne (en général celle de
+`style.md`, ou de `consignes.md` si elle est plus récente) : mets `choix.json` à jour et dis-le en une phrase.

@@ -43,6 +43,10 @@ Ces fichiers sont dans l'atelier, jamais dans le dossier du skill (une mise à j
    - règle de style : modifier la ligne de `styles/<style>/style.md` (pas ajouter une ligne contradictoire),
      source `(correction du <date>)`. Si elle vaut pour tous ses styles (« jamais de musique d'horreur »), elle
      va dans `gouts.md` ou `acquis.md` de la personne ; en cas de doute, demande ;
+     **si elle touche une clé que le générateur lit** (`format`, `couleurs`, `polices`, `taille_titres`, `mot_cle`,
+     `sous_titres`, `apparition_texte`, `transitions`, `rythme` : voir [correspondance.md](correspondance.md)),
+     change aussi cette clé dans `styles/<style>/choix.json`. Sinon la vidéo suivante sortira avec l'ancienne
+     valeur : `build.py` ne lit jamais `style.md` ;
    - acquis : nouvelle entrée dans `acquis.md` avec le **symptôme**, la **cause**, la **règle**, la
      **vérification** (comment le contrôler avant de montrer) ;
    - goût : `gouts.md`.

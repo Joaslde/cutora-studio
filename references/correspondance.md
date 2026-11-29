@@ -29,11 +29,14 @@ utilisent le même kit (`modele-montage/kit.css`, `kit.js`).
 
 | Elle dit | Tu changes |
 |---|---|
-| « Les titres sont trop petits / trop gros » | `taille_titres` dans `style.md` (et la ligne `TAILLE` si une valeur intermédiaire est demandée) |
+| « Les titres sont trop petits / trop gros » | `taille_titres` dans `choix.json` (et la ligne `TAILLE` si une valeur intermédiaire est demandée) |
 | « Je ne vois pas les mots importants » | `mot_cle` vers `pave` ou `couleur-italique`, ou une couleur forte plus contrastée |
 | « Les sous-titres cachent le visage » | `CAP_TOP` de la page `visage` (plus bas), ou `sous_titres` vers `classique` |
 | « Ça va trop vite / trop lent » | Le découpage du plan (durée des scènes), puis `rythme` |
 | « Les animations sont trop molles » | `apparition_texte` vers `pop` ou `masque`, `transitions` vers `coupe` |
+| « Plus chaud / plus froid / plus de couleur / plus lumineux » | `reglages-couleur.json` du projet, puis `colorimetrie.py appliquer` ([colorimetrie.md](colorimetrie.md)) ; à la validation, `colorimetrie` dans `choix.json` et la ligne de `style.md` |
 | « Je veux ma police » | `polices` (fichier `.woff2` de sa police dans `assets/fonts/` et la famille dans le style) |
 
-Chaque correction qui vaut pour la suite est écrite dans `styles/<style>/style.md` ([apprentissage.md](apprentissage.md)).
+Chaque correction qui vaut pour la suite est écrite **à deux endroits** : la ligne de `styles/<style>/style.md`
+(la description, avec sa source) et la clé de `styles/<style>/choix.json` (ce que `build.py` lit réellement)
+([apprentissage.md](apprentissage.md)). Une correction écrite seulement dans `style.md` ne change pas la vidéo.

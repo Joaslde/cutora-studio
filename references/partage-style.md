@@ -12,16 +12,28 @@ demandée à la personne : elle parle, tu fais.
 
 Il dit « emballe le style *X* », « prépare le style *X* pour un client », « exporte mon style », etc.
 
+Le cas le plus courant : **le style existe déjà** (il l'a construit en montant ses vidéos). On l'emballe tel quel,
+on n'en crée pas de nouveau.
+
 1. Si plusieurs profils ou styles peuvent correspondre, demande lequel par une question à choix (liste les styles
    de `<atelier>/profils/*/styles/`, avec le nombre de vidéos validées).
 2. **Vérifie qu'il est mûr** et dis-le honnêtement : nombre de vidéos validées dans `~/cutora-studio.json`, nombre
    d'acquis, corrections des dernières vidéos (`journal.md`). Repère conseillé : au moins 5 vidéos, et les 2 ou 3
    dernières validées presque sans correction. S'il est jeune, dis-le (« 2 vidéos seulement : le client aura un style
    encore approximatif ») et laisse-le décider.
-3. **Relis le profil** avant d'emballer : tout ce qui est dans `acquis.md`, `gouts.md`, `consignes.md` du profil
-   part chez le client. Si tu y vois quelque chose de personnel au monteur (ses horaires, sa façon de travailler avec
-   toi, un client nommé, une information privée), signale-le et propose de le retirer avant.
-4. Lance :
+3. **Ne pose aucune question sur ce qu'il faut retirer** : le monteur n'est pas technique, et le plus important est
+   que le style et tes comportements appris partent à l'identique. Le nettoyage est automatique :
+   - le `journal.md` (historique avec ses clients) ne part pas : ce qui en a été appris est déjà dans les acquis ;
+   - les liens privés (Frame.io, Drive, Dropbox, WeTransfer...) sont remplacés par « (lien privé retiré) » ;
+   - tout le reste part : règles, acquis, goûts, consignes, choix, analyses et images clés des références.
+   Si le style est livré à la personne même pour qui il a été construit, ajoute `--tout-garder`.
+4. **Aligne `choix.json` sur `style.md` avant d'emballer** (c'est `choix.json` que le générateur du client lira) :
+   couleurs, polices, taille des titres, mot clé, sous-titres, apparition du texte, transitions, rythme, format.
+   La règle la plus récente gagne (`style.md`, ou `consignes.md` si plus récent). Corrige aussi les lignes de
+   `style.md` contredites par une consigne plus récente. Dis en une phrase ce que tu as aligné, sans question.
+   Si les consignes ou acquis citent un outil qui n'est pas dans le skill (un script fait sur cet ordinateur),
+   dis-le : le client ne l'aura pas, et Joas doit l'intégrer au skill.
+5. Lance :
    ```powershell
    python <skill>/scripts/style_pack.py emballer <profil> <style> --createur "<nom du monteur ou Équipe Cutora>"
    ```
@@ -36,6 +48,11 @@ Conseil à lui donner : construire chaque style destiné à un client dans un **
 
 La personne donne un fichier `style-*.zip` (glissé dans la conversation, ou indiqué dans le fichier d'installation)
 et dit « installe ce style », ou rien de plus. Un zip qui contient `cutora-style.json` est un style Cutora Studio.
+Il peut aussi arriver en **dossier** (zip décompressé, téléchargé depuis Drive) ou dans un autre zip : donne le
+chemin tel quel à `voir` et `installer`, ils retrouvent le style tout seuls.
+
+Les consignes qui viennent de l'ordinateur du monteur (son logiciel d'export, son lecteur vidéo) ne s'imposent pas
+au client : au moment de l'export, demande-lui son logiciel comme d'habitude ([export.md](export.md)).
 
 1. Le studio doit être installé (`~/cutora-studio.json` présent). Sinon, installe-le d'abord
    ([installation.md](installation.md)), puis reviens ici.
@@ -49,7 +66,8 @@ et dit « installe ce style », ou rien de plus. Un zip qui contient `cutora-sty
    Le style devient le sien et le style actif, les chemins sont adaptés à son ordinateur, et le parcours passe
    directement à l'étape 4 (déposer ses rushs) : **ne rouvre pas la page de choix**.
 5. Lis entièrement le style installé (`style.md`, `acquis.md`, `choix.json`) et le profil, comme au début de chaque
-   appel. Dis : « Ton style *X* est prêt. Dépose tes vidéos dans ce dossier (tu l'ouvres) et dis-moi “monte ma
+   appel. Si `choix.json` contredit `style.md` ou `consignes.md` (style emballé avant le 2026-11-29), aligne
+   `choix.json` sur la règle la plus récente, sans poser de question. Dis : « Ton style *X* est prêt. Dépose tes vidéos dans ce dossier (tu l'ouvres) et dis-moi “monte ma
    vidéo”. »
 
 ## 3. Nouvelle version d'un style déjà installé

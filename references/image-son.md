@@ -42,6 +42,8 @@ puis `scale=1080:1920:flags=lanczos,cas=0.45` après recadrage.
   de filmer en 1080p ou en 4K, lumière face à elle.
 - Dans HyperFrames, l'étalonnage d'un média peut aussi passer par `npx hyperframes media-treatment` (skill
   `media-use`), jamais par des filtres CSS.
+- Ce qui est ici est la **correction** (sans demander). L'**ambiance** des couleurs (chaude, froide, vive...) est un
+  goût de la personne, demandé en fin de montage : [colorimetrie.md](colorimetrie.md).
 
 ## 3. Capture d'écran (PC)
 

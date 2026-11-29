@@ -12,7 +12,7 @@ libres. Merci à leurs auteurs.
 | [edge-tts](https://github.com/rany2/edge-tts) | GPL 3.0 | Voix off de test gratuite. |
 | [GSAP](https://gsap.com) | Licence GreenSock (gratuite) | Animations des compositions HyperFrames. |
 
-Médias : Mixkit (licence Mixkit, gratuite), Openverse (CC0 / CC BY), Pexels, Pixabay, icônes Lucide (ISC),
+Médias : Mixkit (licence Mixkit, gratuite), Openverse (CC0 / CC BY), Coverr, Pexels, icônes Lucide (ISC),
 Tabler et Phosphor (MIT), Simple Icons (CC0, les marques restent la propriété de leurs détenteurs). Chaque projet
 note ses médias dans son propre `CREDITS.md`.
 

@@ -1,0 +1,10 @@
+{
+  "_lisez_moi": "Clés gratuites de l'équipe Cutora pour les banques de B-roll. broll.py en prend une au hasard à chaque recherche et met en pause celles qui sont refusées. Les clés personnelles de l'utilisateur (~/cutora-studio.json, \"cles\": {\"pexels\": [...]}) passent en premier.",
+  "coverr": [
+    "e7f2bae1665c2dd63def868f2c808295",
+    "53aaf86ee2a613b647f530e6bf676373",
+    "1b6f72b41b415f5b554dab0f2731b791",
+    "6722c0046facbb830c42d122ac092334"
+  ],
+  "pexels": []
+}

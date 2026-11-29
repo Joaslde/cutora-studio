@@ -43,7 +43,11 @@ On n'écrit pas le HTML du montage à la main scène par scène. On part du **mo
 
 1. `npx hyperframes init montage` dans le projet, puis copie les médias dans `montage/assets/` (rush traité,
    voix, musique, B-rolls, sons).
-2. Écris `build/plan.json` d'après `<skill>/modele-montage/plan-exemple.json` : chemin du `choix.json` du style,
+2. **Avant le plan, vérifie que `choix.json` dit la même chose que `style.md` et `consignes.md`** pour les clés que
+   le générateur lit (couleurs, polices, taille des titres, mot clé, sous-titres, apparition du texte, transitions,
+   rythme, format) ; en cas d'écart, la règle la plus récente gagne : mets `choix.json` à jour et dis-le en une
+   phrase ([decouverte-style.md](decouverte-style.md)).
+   Écris `build/plan.json` d'après `<skill>/modele-montage/plan-exemple.json` : chemin du `choix.json` du style,
    mots de la voix, caméra, et le **découpage en scènes** (mise en page, titre, motion design, instants calés sur les
    mots prononcés). C'est là que se joue la qualité : un changement visuel au rythme du style, chaque élément sur le
    mot qui le nomme, le vocabulaire de motion design préféré de la personne.
@@ -95,7 +99,9 @@ trois vidéos dans la page : le rendu reste rapide et stable.
 3. Mixage mesuré sans rendu : `python <skill>/scripts/mixcheck.py montage/index.html` (-16 LUFS visés, crête sous
    -1,5 dBTP).
 4. Checklist de [qualite.md](qualite.md).
-5. `npx hyperframes preview` (ou ouvre l'aperçu déjà lancé) et donne le lien, avec ce qu'il faut regarder.
+5. **Colorimétrie** : demande l'ambiance des couleurs (naturelle, proposée ou réglée par la personne sur une page à
+   curseurs), applique-la aux images filmées, vérifie la peau ([colorimetrie.md](colorimetrie.md)).
+6. `npx hyperframes preview` (ou ouvre l'aperçu déjà lancé) et donne le lien, avec ce qu'il faut regarder.
 
 Machine modeste (8 Go de mémoire ou moins) : les rendus avec `-w 1` et
 `NODE_OPTIONS=--max-old-space-size=3072`.

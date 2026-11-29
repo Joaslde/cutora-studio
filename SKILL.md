@@ -96,6 +96,7 @@ Les fiches de fond, à lire quand le montage en a besoin :
 | Le style Cutora par défaut (base de tout nouveau style) | [references/style-defaut.md](references/style-defaut.md) |
 | Les 5 formats de vidéo et leur grammaire | [references/formats.md](references/formats.md) |
 | Image (étalonnage, netteté, 4K) et son de la voix (souffle, niveau) | [references/image-son.md](references/image-son.md) |
+| Colorimétrie choisie par la personne (ambiance chaude, froide, saturation...) en fin de montage | [references/colorimetrie.md](references/colorimetrie.md) |
 | Bruitages et musique | [references/bruitages-musique.md](references/bruitages-musique.md) |
 | B-roll, photos, logos, icônes : où les trouver gratuitement | [references/broll-medias.md](references/broll-medias.md) |
 | Contrôle qualité avant de montrer quoi que ce soit | [references/qualite.md](references/qualite.md) |
@@ -150,7 +151,9 @@ Le moteur de montage est **HyperFrames** (HTML rendu en vidéo, gratuit, local).
    projet HyperFrames dans le style exact de la personne. Les scènes particulières s'écrivent ensuite à la main.
 5. **Contrôler** soi-même : `npx hyperframes check`, images fixes aux instants clés, mixage mesuré, acquis vérifiés.
    L'utilisateur ne doit jamais être le premier à voir un défaut.
-6. **Montrer** l'aperçu HyperFrames dans son navigateur, avec 3 lignes : ce qui a été fait, ce qu'il faut regarder
+6. **Couleurs** : juste avant de montrer, demande l'ambiance des couleurs (garder la même, naturelle, ambiances
+   proposées ou réglage sur une page à curseurs) et applique-la aux images filmées ([references/colorimetrie.md](references/colorimetrie.md)).
+   **Montrer** l'aperçu HyperFrames dans son navigateur, avec 3 lignes : ce qui a été fait, ce qu'il faut regarder
    (avec les moments), ce qui est incertain. Puis la question à choix : exporter ou changer quelque chose.
 7. **Apprendre** de chaque retour (fiche apprentissage), corriger dans une nouvelle version, remontrer.
 8. **Exporter** seulement après accord, puis **bilan de goût** (3 questions maximum) et mise à jour du profil.
@@ -165,6 +168,8 @@ Le moteur de montage est **HyperFrames** (HTML rendu en vidéo, gratuit, local).
 - `musique/catalogue.json` : le catalogue des musiques de fond (liens Mixkit classés et mesurés, sans fichiers
   audio), lu par `scripts/musique.py` ; reconstruit par l'équipe avec `scripts/catalogue_musique.py --mesurer`.
 - `scripts/style_pack.py` : emballer un style mûr dans un zip, et l'installer chez quelqu'un d'autre.
+- `couleur/` : la page de réglage des couleurs (curseurs sur une image de la vidéo), servie par
+  `scripts/colorimetrie.py page` ; le même script applique les couleurs aux images filmées.
 - `profil-modele/` : les modèles de profil copiés pour chaque nouvelle personne.
 - `scripts/` : outils Python (analyse de référence, transcription, voix off, musique, bruitages, mixage, B-roll, export, serveur de choix).
 - `CREDITS.md` : ce que ce skill reprend d'autres projets libres, et leurs licences.

@@ -27,7 +27,8 @@ mettre si peu que la vidéo reste plate.
 | Source | Licence | Accès |
 |---|---|---|
 | **Mixkit** | Gratuite, usage commercial, sans crédit obligatoire | Sans compte : `scripts/broll.py` |
-| **Pexels** | Gratuite, crédit apprécié | Clé gratuite (pexels.com/api, 2 minutes) dans `~/cutora-studio.json` (`"pexels_cle"`) : `scripts/broll.py` l'utilise. Propose-la à la personne la première fois : elle double le choix |
+| **Coverr** | Gratuite, usage commercial, sans crédit obligatoire | Clés de l'équipe dans `scripts/broll.py` (réserve `scripts/cles_api.json`, rotation automatique) : rien à faire. Beaucoup de plans horizontaux, quelques verticaux |
+| **Pexels** | Gratuite, crédit apprécié | Même réserve de clés ; la personne peut ajouter la sienne (pexels.com/api, 2 minutes) dans `~/cutora-studio.json` (`"cles": {"pexels": ["..."]}`) |
 | Wikimedia Commons, Openverse | Variable, CC0 ou CC BY | Pour des images ; créditer si CC BY |
 
 ### 2.1 Le contexte de la vidéo d'abord
@@ -149,3 +150,6 @@ dans le journal (« pas de plans trop corporate », « des personnes plus jeunes
 
 Demande tôt ses photos utiles (photo de profil, logo, produit, équipe, lieux) et range-les dans
 `profils/<nom>/charte/`. Elles servent dans toutes les vidéos suivantes.
+
+Clés : `python <skill>/scripts/broll.py cles` dit, par source, combien de clés répondent. Une clé refusée est mise en
+pause toute seule et la suivante prend le relais ; la personne n'a jamais à s'en occuper.

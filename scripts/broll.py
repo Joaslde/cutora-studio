@@ -1,5 +1,5 @@
 # Recherche et choix de B-roll libres, au bon format, jamais répétés d'une vidéo à l'autre, en regardant avant de prendre.
-# Sources : Mixkit (sans compte), Pexels (clé gratuite). D'autres sources s'ajouteront (plans/PLAN-BROLL-VARIETE.md).
+# Sources : Mixkit (sans compte), Coverr et Pexels (clés gratuites). D'autres s'ajouteront (plans/PLAN-BROLL-VARIETE.md).
 #
 # 1. Chercher : python broll.py chercher <dossier> "requête 1" "requête 2" ... --orientation portrait|landscape|square
 #               [--n 12] [--profil <dossier du profil>] [--autre-format] [--delai 10]
@@ -16,9 +16,14 @@
 #    personne (profils/<nom>/broll-historique.json) et dans <montage>/../CREDITS.md.
 # 3. Historique : python broll.py historique [--profil <dossier du profil>]
 #    Combien de plans et de vidéos sont mémorisés, et les derniers plans utilisés.
+# 4. Clés : python broll.py cles
+#    Teste chaque clé de chaque source et dit combien répondent (et lesquelles sont en pause).
 # Le profil est trouvé tout seul (~/cutora-studio.json, ou le chemin du projet) ; --profil le force.
-# Clé Pexels (gratuite, pexels.com/api) : dans ~/cutora-studio.json, "pexels_cle". Sans clé, Mixkit seul.
-import json, re, sys, time, random, urllib.request, urllib.parse
+# Clés : réserve de l'équipe dans scripts/cles_api.json (voyage avec le skill, mise à jour par git pull), plus les
+# clés personnelles de l'utilisateur dans ~/cutora-studio.json ("cles": {"pexels": [...]}, ou l'ancien "pexels_cle"),
+# essayées en premier. Une clé au hasard à chaque appel ; refusée (401/403 : 7 jours, 429 quota : 1 h), elle est mise en
+# pause dans ~/.cutora-cles-en-pause.json et la suivante prend le relais. Plus aucune clé : la source est sautée.
+import json, re, sys, time, random, threading, urllib.error, urllib.request, urllib.parse
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
@@ -54,6 +59,59 @@ def conf():
         return json.loads((Path.home() / "cutora-studio.json").read_text(encoding="utf-8-sig"))
     except Exception:
         return {}
+
+
+# ---------- Les clés d'API (réserve partagée, rotation, pauses) ----------
+CLES_SKILL = Path(__file__).resolve().parent / "cles_api.json"
+PAUSES = Path.home() / ".cutora-cles-en-pause.json"
+VERROU = threading.Lock()
+
+
+def lire_pauses():
+    try:
+        return json.loads(PAUSES.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def cles(source):
+    """Clés utilisables pour une source : d'abord celles de l'utilisateur, puis la réserve du skill, sans les pauses."""
+    c = conf()
+    perso = list((c.get("cles") or {}).get(source, []))
+    if source == "pexels" and c.get("pexels_cle"):
+        perso.insert(0, c["pexels_cle"])
+    try:
+        equipe = json.loads(CLES_SKILL.read_text(encoding="utf-8")).get(source, [])
+    except Exception:
+        equipe = []
+    random.shuffle(equipe)
+    pauses, maintenant = lire_pauses(), time.time()
+    return [k for k in dict.fromkeys(perso + equipe) if k and pauses.get(f"{source}:{k[:8]}", 0) < maintenant]
+
+
+def pause(source, cle, secondes):
+    with VERROU:
+        p = lire_pauses()
+        p[f"{source}:{cle[:8]}"] = time.time() + secondes
+        p = {k: v for k, v in p.items() if v > time.time()}
+        PAUSES.write_text(json.dumps(p, indent=1), encoding="utf-8")
+
+
+def appel_api(source, url, entete):
+    """Appelle l'API avec une clé de la réserve ; si elle est refusée, la met en pause et essaie la suivante."""
+    for k in cles(source):
+        try:
+            return json.loads(get(url, entete(k)))
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                pause(source, k, 7 * 86400)
+            elif e.code == 429:
+                pause(source, k, 3600)
+            else:
+                return None
+        except Exception:
+            return None
+    return None
 
 
 # ---------- La mémoire de la personne ----------
@@ -156,16 +214,11 @@ def mixkit(requete, page=1):
 
 
 def pexels(requete, orientation, n, page=1):
-    cle = conf().get("pexels_cle")
-    if not cle:
-        return []
     q = {"query": requete, "per_page": n, "page": page}
     if orientation:
         q["orientation"] = orientation
-    try:
-        d = json.loads(get("https://api.pexels.com/videos/search?" + urllib.parse.urlencode(q), {"Authorization": cle}))
-    except Exception as e:
-        print("Pexels :", e)
+    d = appel_api("pexels", "https://api.pexels.com/videos/search?" + urllib.parse.urlencode(q), lambda k: {"Authorization": k})
+    if not d:
         return []
     out = []
     for v in d.get("videos", []):
@@ -179,14 +232,37 @@ def pexels(requete, orientation, n, page=1):
     return out
 
 
+def coverr(requete, orientation, page=1):
+    """Coverr ne filtre pas par format : on demande large (40 par page) et on garde la bonne orientation."""
+    q = {"query": requete, "page": page - 1, "page_size": 40, "urls": "true"}
+    d = appel_api("coverr", "https://api.coverr.co/videos?" + urllib.parse.urlencode(q), lambda k: {"Authorization": f"Bearer {k}"})
+    if not d:
+        return []
+    out = []
+    for v in d.get("hits", []):
+        if v.get("is_premium"):
+            continue
+        u = v.get("urls") or {}
+        l, h = v.get("max_width"), v.get("max_height")
+        if v.get("is_vertical") and l and h and l > h:
+            l, h = h, l
+        out.append({"id": f"coverr-{v['id']}", "source": "Coverr", "titre": (v.get("title") or requete).strip(),
+                    "page": f"https://coverr.co/videos/{v.get('slug', '')}", "vignette": v.get("thumbnail"),
+                    "hd": [x for x in (u.get("mp4_download"), u.get("mp4")) if x], "duree": float(v.get("duration") or 0),
+                    "licence": "Licence Coverr (gratuite, usage commercial, sans crédit obligatoire)",
+                    "requete": requete, "largeur": l, "hauteur": h, "ia": bool(v.get("is_ai_generated"))})
+    return out
+
+
 def melanger_sources(cands):
     """Alterne les sources (Mixkit, Pexels, ...) pour que la planche ne soit pas dominée par une seule."""
     par = {}
     for c in cands:
         par.setdefault(c["source"], []).append(c)
-    out = []
+    out, ordre = [], list(par)
+    random.shuffle(ordre)  # la source qui ouvre la planche change d'une recherche à l'autre
     while any(par.values()):
-        for s in list(par):
+        for s in ordre:
             if par[s]:
                 out.append(par[s].pop(0))
     return out
@@ -217,9 +293,11 @@ def chercher():
         for v in variantes:
             taches += [("mixkit", v, 1), ("mixkit", v, 2)]
         taches += [("pexels", r, 1), ("pexels", r, random.choice([2, 3]))]
+        taches += [("coverr", r, 1)] + ([("coverr", r, random.choice([2, 3]))] if orient == "portrait" else [])
     def lancer(t):
         src, r, page = t
-        res = mixkit(r, page) if src == "mixkit" else pexels(r, orient, n, page)
+        res = (mixkit(r, page) if src == "mixkit" else pexels(r, orient, n, page) if src == "pexels"
+               else coverr(r, orient, page))
         for c in res:
             c["requete"] = r.replace("vertical ", "") if src == "mixkit" else r
         return res
@@ -392,5 +470,33 @@ def historique():
         print(f"  {e.get('date', '')}  {e['id']}  {e.get('titre', '')}  ({e['projet']})")
 
 
+def tester_cles():
+    sources = {"coverr": ("https://api.coverr.co/videos?query=city&page_size=1", lambda k: {"Authorization": f"Bearer {k}"}),
+               "pexels": ("https://api.pexels.com/videos/search?query=city&per_page=1", lambda k: {"Authorization": k})}
+    pauses = lire_pauses()
+    for src, (url, entete) in sources.items():
+        try:
+            equipe = json.loads(CLES_SKILL.read_text(encoding="utf-8")).get(src, [])
+        except Exception:
+            equipe = []
+        perso = list((conf().get("cles") or {}).get(src, [])) + ([conf()["pexels_cle"]] if src == "pexels" and conf().get("pexels_cle") else [])
+        toutes = list(dict.fromkeys(perso + equipe))
+        ok = 0
+        for k in toutes:
+            try:
+                get(url, entete(k), timeout=20); ok += 1
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403):
+                    pause(src, k, 7 * 86400)
+                elif e.code == 429:
+                    pause(src, k, 3600)
+            except Exception:
+                pass
+        en_pause = sum(1 for k in toutes if pauses.get(f"{src}:{k[:8]}", 0) > time.time())
+        print(f"{src} : {ok} clé(s) sur {len(toutes)} répondent" + (f", {en_pause} en pause" if en_pause else "")
+              + ("" if toutes else " (aucune clé : source sautée)"))
+    print("Mixkit : sans clé.")
+
+
 if __name__ == "__main__":
-    {"chercher": chercher, "prendre": prendre, "historique": historique}[sys.argv[1]]()
+    {"chercher": chercher, "prendre": prendre, "historique": historique, "cles": tester_cles}[sys.argv[1]]()

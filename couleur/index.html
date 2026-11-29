@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutora Studio : les couleurs de ta vidéo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1A1A1A; --txt: #FDFBF7; --cu: #B87333; --cu-h: #D08B44; --card: #212121; --hi: #241C13;
+    --line: #2E2E2E; --line-cu: #4A3323; --t2: #D5D1CA; --lbl: #8A8A8A; --noir: #0D0D0D;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt); font-family: "Montserrat", sans-serif; }
+  header { padding: 18px 28px; border-bottom: 1px solid var(--line); background: var(--noir); }
+  header h1 { margin: 0; font-size: 20px; font-weight: 800; }
+  header h1 span { color: var(--cu); }
+  header p { margin: 6px 0 0; color: var(--t2); font-size: 14px; line-height: 1.5; max-width: 900px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; padding: 24px 28px; max-width: 1500px; margin: 0 auto; }
+  .scene { position: relative; background: #000; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 300px; }
+  /* L'image et ses 3 plans restent à l'écran pendant qu'on fait défiler les réglages */
+  .apercu { position: sticky; top: 16px; align-self: start; z-index: 5; }
+  .scene img { display: block; max-width: 100%; max-height: calc(100vh - 170px); }
+  .vignette { position: absolute; inset: 0; pointer-events: none; }
+  .etat { position: absolute; top: 12px; left: 12px; background: rgba(13,13,13,.8); border-radius: 99px; padding: 5px 12px;
+    font-size: 12px; font-weight: 700; color: var(--t2); }
+  .etat.exact { color: var(--cu-h); }
+  .sous { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  .vignettes { display: flex; gap: 8px; }
+  .vignettes img { width: 110px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; opacity: .7; }
+  .vignettes img.on { border-color: var(--cu); opacity: 1; }
+  button { font-family: inherit; cursor: pointer; }
+  .comparer { margin-left: auto; background: var(--card); color: var(--txt); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 14px; font-weight: 700; font-size: 13px; user-select: none; touch-action: none; }
+  .comparer:active { border-color: var(--cu); }
+  aside { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; align-self: start; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--lbl); margin: 0 0 10px; font-weight: 700; }
+  .ambiances { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+  .ambiances button { text-align: left; background: var(--bg); border: 1px solid var(--line); color: var(--txt); border-radius: 10px; padding: 9px 10px; }
+  .ambiances button b { display: block; font-size: 13px; }
+  .ambiances button small { color: var(--lbl); font-size: 11px; line-height: 1.3; }
+  .ambiances button.on { border-color: var(--cu); background: var(--hi); }
+  .curseur { margin-bottom: 14px; }
+  .curseur .tete { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .curseur .tete output { color: var(--cu-h); font-variant-numeric: tabular-nums; }
+  .curseur .bouts { display: flex; justify-content: space-between; font-size: 11px; color: var(--lbl); margin-top: 2px; }
+  input[type=range] { width: 100%; accent-color: var(--cu); height: 22px; }
+  .actions { display: flex; gap: 8px; margin-top: 18px; }
+  .zero { background: none; border: 1px solid var(--line); color: var(--t2); border-radius: 10px; padding: 12px; font-weight: 700; }
+  .valider { flex: 1; background: var(--cu); color: #fff; border: 0; border-radius: 10px; padding: 12px; font-weight: 800; font-size: 15px; }
+  .valider:hover { background: var(--cu-h); }
+  .fin { display: none; text-align: center; padding: 80px 20px; }
+  .fin h2 { font-size: 22px; color: var(--txt); text-transform: none; letter-spacing: 0; }
+  .fin p { color: var(--t2); }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; padding: 16px; } header { padding: 16px; } .comparer { margin-left: 0; }
+    .apercu { top: 0; background: var(--bg); padding: 8px 0; }
+    .scene { min-height: 0; } .scene img { max-height: 38vh; } .vignettes img { width: 72px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Les couleurs de <span>ta vidéo</span></h1>
+  <p>La colorimétrie, c'est l'ambiance des couleurs de tes images : plus chaudes (dorées), plus froides (bleutées),
+    plus ou moins de couleur, plus ou moins de contraste. Choisis une ambiance toute prête ou pousse les curseurs :
+    l'image se met à jour. Tes textes et ta charte ne changent pas, seulement les images filmées.</p>
+</header>
+
+<main id="atelier">
+  <section class="apercu">
+    <div class="scene">
+      <img id="vue" alt="Image de ta vidéo">
+      <div class="vignette" id="vig"></div>
+      <div class="etat" id="etat">Chargement</div>
+    </div>
+    <div class="sous">
+      <div class="vignettes" id="vignettes"></div>
+      <button class="comparer" id="comparer">Maintenir pour voir l'original</button>
+    </div>
+  </section>
+
+  <aside>
+    <h2>Ambiances toutes prêtes</h2>
+    <div class="ambiances" id="ambiances"></div>
+    <h2>Ou règle toi-même</h2>
+    <div id="curseurs"></div>
+    <div class="actions">
+      <button class="zero" id="zero">Tout remettre au naturel</button>
+      <button class="valider" id="valider">Valider ces couleurs</button>
+    </div>
+  </aside>
+</main>
+
+<div class="fin" id="fin">
+  <h2>C'est enregistré.</h2>
+  <p>Tu peux fermer cette page et retourner dans la conversation : Claude applique ces couleurs à ta vidéo.</p>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <filter id="balance"><feColorMatrix id="matrice" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
+</svg>
+
+<script>
+const CURSEURS = [
+  ["lumiere", "Lumière", "Plus sombre", "Plus lumineux", -100],
+  ["contraste", "Contraste", "Plus doux", "Plus marqué", -100],
+  ["saturation", "Saturation (quantité de couleur)", "Moins de couleur", "Plus de couleur", -100],
+  ["chaleur", "Température", "Plus froid (bleuté)", "Plus chaud (doré)", -100],
+  ["teinte", "Teinte", "Plus vert", "Plus rose", -100],
+  ["vignettage", "Bords assombris", "Aucun", "Marqués", 0],
+];
+let R = {}, image = 1, ambiance = "perso", minuteur = null, demande = 0;
+const $ = id => document.getElementById(id);
+
+function rendre() {
+  for (const [k] of CURSEURS) { $("r-" + k).value = R[k]; $("o-" + k).textContent = (R[k] > 0 ? "+" : "") + R[k]; }
+  document.querySelectorAll(".ambiances button").forEach(b => b.classList.toggle("on", b.dataset.k === ambiance));
+}
+
+// Pendant qu'on pousse un curseur : approximation instantanée dans le navigateur.
+function approx() {
+  const w = R.chaleur / 100, t = R.teinte / 100;
+  $("matrice").setAttribute("values",
+    `${1 + .12 * w} 0 0 0 0  0 ${1 - .06 * t} 0 0 0  0 0 ${1 - .12 * w} 0 0  0 0 0 1 0`);
+  $("vue").src = "/image/" + image;
+  $("vue").style.filter = `url(#balance) brightness(${1 + R.lumiere * .003}) contrast(${1 + R.contraste * .004}) saturate(${Math.max(0, 1 + R.saturation * .01)})`;
+  vignette(); $("etat").textContent = "Aperçu rapide"; $("etat").classList.remove("exact");
+}
+function vignette() {
+  const v = R.vignettage / 100;
+  $("vig").style.background = v ? `radial-gradient(ellipse at center, transparent ${60 - v * 25}%, rgba(0,0,0,${.25 + v * .5}) 100%)` : "none";
+}
+// Puis l'image exacte, calculée par le même outil que la vidéo finale.
+function exact() {
+  clearTimeout(minuteur);
+  minuteur = setTimeout(() => {
+    const n = ++demande, r = btoa(unescape(encodeURIComponent(JSON.stringify(R)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const img = new Image();
+    img.onload = () => { if (n !== demande) return; $("vue").src = img.src; $("vue").style.filter = "none";
+      $("vig").style.background = "none"; $("etat").textContent = "Aperçu exact"; $("etat").classList.add("exact"); };
+    img.src = `/apercu/${image}?r=${r}`;
+  }, 250);
+}
+function changer() { approx(); exact(); }
+
+fetch("/etat.json").then(r => r.json()).then(etat => {
+  R = { ...etat.depart };
+  $("curseurs").innerHTML = CURSEURS.map(([k, nom, g, d, min]) => `
+    <div class="curseur"><div class="tete"><label for="r-${k}">${nom}</label><output id="o-${k}"></output></div>
+    <input type="range" id="r-${k}" min="${min}" max="100" step="1">
+    <div class="bouts"><span>${g}</span><span>${d}</span></div></div>`).join("");
+  for (const [k] of CURSEURS) {
+    $("r-" + k).addEventListener("input", e => { R[k] = +e.target.value; ambiance = "perso"; rendre(); approx(); });
+    $("r-" + k).addEventListener("change", exact);
+    $("r-" + k).addEventListener("dblclick", () => { R[k] = 0; ambiance = "perso"; rendre(); changer(); });
+  }
+  $("ambiances").innerHTML = Object.entries(etat.ambiances).map(([k, a]) =>
+    `<button data-k="${k}"><b>${a.nom}</b><small>${a.explication}</small></button>`).join("");
+  document.querySelectorAll(".ambiances button").forEach(b => b.onclick = () => {
+    const a = etat.ambiances[b.dataset.k];
+    for (const [k] of CURSEURS) R[k] = a[k] || 0;
+    ambiance = b.dataset.k; rendre(); changer();
+  });
+  $("vignettes").innerHTML = Array.from({ length: etat.images }, (_, i) => `<img src="/image/${i + 1}" data-i="${i + 1}" alt="Image ${i + 1}">`).join("");
+  document.querySelectorAll(".vignettes img").forEach(v => v.onclick = () => {
+    image = +v.dataset.i; document.querySelectorAll(".vignettes img").forEach(x => x.classList.toggle("on", x === v)); changer();
+  });
+  document.querySelector(".vignettes img").classList.add("on");
+  rendre(); changer();
+});
+
+const voirOriginal = () => { $("vue").dataset.garde = $("vue").src; $("vue").dataset.f = $("vue").style.filter;
+  $("vue").src = "/image/" + image; $("vue").style.filter = "none"; $("vig").style.display = "none"; $("etat").textContent = "Original"; };
+const revenir = () => { if (!$("vue").dataset.garde) return; $("vue").src = $("vue").dataset.garde; $("vue").style.filter = $("vue").dataset.f;
+  $("vig").style.display = ""; $("vue").dataset.garde = ""; $("etat").textContent = $("etat").classList.contains("exact") ? "Aperçu exact" : "Aperçu rapide"; };
+$("comparer").addEventListener("pointerdown", voirOriginal);
+["pointerup", "pointerleave", "pointercancel"].forEach(e => $("comparer").addEventListener(e, revenir));
+
+$("zero").onclick = () => { for (const [k] of CURSEURS) R[k] = 0; ambiance = "naturel"; rendre(); changer(); };
+$("valider").onclick = () => {
+  const nom = ambiance === "perso" ? "Réglage personnel" : document.querySelector(`.ambiances button[data-k="${ambiance}"] b`).textContent;
+  fetch("/valider", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...R, ambiance, nom }) })
+    .then(() => { $("atelier").style.display = "none"; document.querySelector("header").style.display = "none"; $("fin").style.display = "block"; });
+};
+</script>
+</body>
+</html>
