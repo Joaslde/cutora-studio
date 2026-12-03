@@ -14,10 +14,10 @@ function kitTitre(tl, root, kind, t, ecart = 0.12) {
     tl.fromTo(ch, { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.045 }, t);
     fin = t + ch.length * 0.045;
   } else {
-    if (kind === "glisse") tl.fromTo(ws, { opacity: 0, y: "0.9em" }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: ecart }, t);
-    else if (kind === "masque") tl.fromTo(ws, { yPercent: 115 }, { yPercent: 0, duration: 0.5, ease: "power4.out", stagger: ecart }, t);
-    else if (kind === "pop") tl.fromTo(ws, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(3)", stagger: ecart }, t);
-    else tl.fromTo(ws, { opacity: 0, filter: "blur(10px)", y: "0.3em", scale: 0.9 }, { opacity: 1, filter: "blur(0px)", y: 0, scale: 1, duration: 0.42, ease: "power3.out", stagger: ecart }, t);
+    if (kind === "glisse") tl.fromTo(ws, { opacity: 0, y: "1.6em" }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out", stagger: ecart }, t);
+    else if (kind === "masque") tl.fromTo(ws, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power2.inOut", stagger: ecart }, t);
+    else if (kind === "pop") tl.fromTo(ws, { opacity: 0, scale: 0, rotation: -12 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.5, ease: "back.out(3)", stagger: ecart }, t);
+    else tl.fromTo(ws, { opacity: 0, filter: "blur(18px)", scale: 1.3 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.6, ease: "power2.out", stagger: ecart }, t);
     fin = t + ws.length * ecart + 0.4;
   }
   const ul = $$k(".ttl .ul", root);

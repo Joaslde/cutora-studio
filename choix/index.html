@@ -83,6 +83,11 @@
   /* Écran d'aperçu : ses variables viennent de l'option qu'il montre */
   .scr { position: relative; width: 100%; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; background: var(--bg); color: var(--fg); container-type: inline-size; }
   .scr.h { aspect-ratio: 16 / 9; }
+  .grid.grand { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 22px; }
+  .ttl.ctr { top: 30%; }
+  .ralenti { display: inline-flex; align-items: center; gap: 8px; margin: -10px 0 22px; padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--c-cu);
+    background: transparent; color: var(--c-cu); font: 700 13px "Montserrat"; letter-spacing: .04em; cursor: pointer; }
+  .ralenti.on { background: var(--c-cu); color: #1A1A1A; }
   .scr .lay { position: absolute; inset: 0; }
   .gridbg { position: absolute; inset: 0; background-image: linear-gradient(var(--gl) 1px, transparent 1px), linear-gradient(90deg, var(--gl) 1px, transparent 1px);
     background-size: 8cqw 8cqw; -webkit-mask-image: radial-gradient(circle at 50% 38%, #000 18%, transparent 72%); mask-image: radial-gradient(circle at 50% 38%, #000 18%, transparent 72%); }
@@ -213,11 +218,11 @@ const CAPTIONS = [
   { id: "aucun", nom: "Pas de sous-titres", desc: "Seulement les titres du motion design." },
 ];
 const TEXTANIM = [
-  { id: "flou-net", nom: "Flou vers net", desc: "Chaque mot arrive flou puis se pose. Doux et premium." },
-  { id: "glisse", nom: "Glissement", desc: "Les mots montent d'en bas, un par un." },
+  { id: "flou-net", nom: "Flou vers net", desc: "Chaque mot arrive très flou et un peu trop grand, puis la mise au point se fait. Doux et premium." },
+  { id: "glisse", nom: "Glissement", desc: "Chaque mot monte de loin, depuis le bas de l'écran, un par un." },
   { id: "machine", nom: "Machine à écrire", desc: "Le texte se tape lettre par lettre." },
-  { id: "masque", nom: "Révélation", desc: "Les mots sortent d'une ligne invisible." },
-  { id: "pop", nom: "Pop", desc: "Chaque mot rebondit en grossissant. Énergique." },
+  { id: "masque", nom: "Révélation", desc: "Chaque mot se dévoile de gauche à droite, comme un rideau qu'on tire." },
+  { id: "pop", nom: "Pop", desc: "Chaque mot jaillit de rien en tournant un peu, puis rebondit. Énergique." },
 ];
 const TRANSITIONS = [
   { id: "coupe", nom: "Coupe franche", desc: "Aucun effet : propre, rapide, pro." },
@@ -271,8 +276,8 @@ const STEPS = [
   { id: "taille", court: "Taille", titre: "La taille des titres", lead: "Plus c'est grand, plus c'est percutant sur un téléphone." },
   { id: "accent", court: "Mot clé", titre: "Comment ressort le mot important", lead: "Dans chaque titre, un mot porte l'idée. Regarde comment il peut se distinguer." },
   { id: "captions", court: "Sous-titres", titre: "Tes sous-titres", lead: "Comment tes paroles s'affichent à l'écran." },
-  { id: "textanim", court: "Animation", titre: "Comment le texte apparaît", lead: "La façon dont les mots arrivent à l'écran." },
-  { id: "transition", court: "Transitions", titre: "Le passage d'une image à l'autre", lead: "Regarde chaque aperçu changer de scène." },
+  { id: "textanim", court: "Animation", titre: "Comment le texte apparaît", lead: "Chaque aperçu ne montre que l'arrivée du texte, en boucle. Compare-les côte à côte ; si tu hésites, passe au ralenti." },
+  { id: "transition", court: "Transitions", titre: "Le passage d'une image à l'autre", lead: "Chaque aperçu passe d'une image à l'autre, en boucle. Compare-les côte à côte ; si tu hésites, passe au ralenti." },
   { id: "rythme", court: "Rythme", titre: "Le rythme", lead: "La vitesse à laquelle les choses changent. Les aperçus des autres étapes suivent ce choix." },
   { id: "motion", court: "Motion design", titre: "Ce que tu aimes voir à l'écran", lead: "Choisis-en autant que tu veux : ce sera ton vocabulaire de motion design." },
   { id: "son", court: "Son", titre: "Musique et bruitages", lead: "Clique sur « Écouter » pour entendre l'idée de chaque musique (un croquis, pas la musique finale)." },
@@ -325,14 +330,14 @@ const speed = (o) => (by(RYTHMES, o.rythme) || RYTHMES[1]).v;
 const cssVar = (el, n) => getComputedStyle(el).getPropertyValue(n).trim();
 
 /* ===== Aperçus : registre des animations ===== */
-let TLS = [], REG = new Map(), UID = 0;
+let TLS = [], REG = new Map(), UID = 0, RALENTI = false;
 const FIGER = new URLSearchParams(location.search).has("t") ? +new URLSearchParams(location.search).get("t") : null; // pour les captures de contrôle
 const reg = (fn) => { const id = "a" + UID++; REG.set(id, fn); return id; };
 function initAnims(scope) {
   if (!window.gsap) return;
   $$("[data-tl]", scope).forEach((el) => {
     const fn = REG.get(el.dataset.tl); if (!fn) return;
-    try { const tl = fn(el); if (tl) { el._tl = tl; TLS.push(tl); if (FIGER != null) tl.pause(FIGER); } } catch (e) { console.error(e); window.__erreurs = (window.__erreurs || 0) + 1; }
+    try { const tl = fn(el); if (tl) { el._tl = tl; TLS.push(tl); if (RALENTI) tl.timeScale(0.35); if (FIGER != null) tl.pause(FIGER); } } catch (e) { console.error(e); window.__erreurs = (window.__erreurs || 0) + 1; }
   });
 }
 function killAnims(scope) { $$("[data-tl]", scope).forEach((el) => { if (el._tl) el._tl.kill(); }); }
@@ -381,10 +386,10 @@ function animText(tl, root, kind, t, sp) {
     tl.set(ch, { opacity: 0 }, 0).to(ch, { opacity: 1, duration: 0.01, stagger: 0.055 * sp }, t);
     end = t + ch.length * 0.055 * sp;
   } else {
-    if (kind === "glisse") tl.fromTo(ws, { opacity: 0, y: "0.9em" }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: st }, t);
-    else if (kind === "masque") tl.fromTo(ws, { yPercent: 115 }, { yPercent: 0, duration: 0.5, ease: "power4.out", stagger: st }, t);
-    else if (kind === "pop") tl.fromTo(ws, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(3)", stagger: st }, t);
-    else tl.fromTo(ws, { opacity: 0, filter: "blur(8px)", y: "0.3em", scale: 0.92 }, { opacity: 1, filter: "blur(0px)", y: 0, scale: 1, duration: 0.45, ease: "power3.out", stagger: st }, t);
+    if (kind === "glisse") tl.fromTo(ws, { opacity: 0, y: "1.6em" }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out", stagger: st }, t);
+    else if (kind === "masque") tl.fromTo(ws, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power2.inOut", stagger: st }, t);
+    else if (kind === "pop") tl.fromTo(ws, { opacity: 0, scale: 0, rotation: -12 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.5, ease: "back.out(3)", stagger: st }, t);
+    else tl.fromTo(ws, { opacity: 0, filter: "blur(18px)", scale: 1.3 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.6, ease: "power2.out", stagger: st }, t);
     end = t + ws.length * st + 0.4;
   }
   const ul = $$(".ttl .ul", root);
@@ -487,6 +492,36 @@ function transition(tl, A, B, kind, t) {
 }
 function resetLayers(tl, A, B) {
   tl.set(A, { opacity: 1, scale: 1, xPercent: 0, filter: "blur(0px)" }, 0).set(B, { opacity: 0, scale: 1, xPercent: 0, filter: "blur(0px)" }, 0);
+}
+
+/* Aperçus isolés des étapes « Animation » et « Transitions » : une seule chose bouge, en boucle courte,
+   pour que la différence entre les options se voie (retour des clients : tout se ressemblait dans la scène complète). */
+const ralentiBtn = () => `<button class="ralenti ${RALENTI ? "on" : ""}" id="ralenti">${RALENTI ? "Revenir à la vitesse normale" : "Voir au ralenti"}</button>`;
+function textDemoHtml(o) {
+  const id = reg((root) => {
+    const tl = gsap.timeline({ repeat: -1 }), ttl = $(".ttl", root);
+    tl.set(ttl, { opacity: 1 }, 0);
+    const fin = animText(tl, root, o.textanim, 0, 1);
+    tl.to(ttl, { opacity: 0, duration: 0.25 }, fin + 1.3);
+    tl.set({}, {}, fin + 1.9);
+    return tl;
+  });
+  const k = (by(TAILLES, o.taille) || TAILLES[1]).k;
+  return `<div class="scr" style="${vars(o)}--ts:${(14 * k).toFixed(2)}cqw;" data-tl="${id}"><div class="lay la"><div class="gridbg"></div>${titleHtml(o).replace('class="ttl"', 'class="ttl ctr"')}</div></div>`;
+}
+function transDemoHtml(o) {
+  const A = VU("face") ? `${V("face", "50% 20%")}<div class="shade"></div>` :
+    `<div style="position:absolute;inset:0;background:linear-gradient(160deg,#3b3d46,#202228)"></div><div class="person" style="left:-12%;right:-12%;bottom:0;height:86%">${PERSON()}</div>`;
+  const B = `<div style="position:absolute;inset:0;background:var(--acc)"></div><div class="big" style="position:absolute;left:0;right:0;top:38%;text-align:center;font-size:20cqw;color:var(--onacc)">+85 %</div>`;
+  const id = reg((root) => {
+    const tl = gsap.timeline({ repeat: -1 }), LA = $(".la", root), LB = $(".lb", root), H = 1.2;
+    resetLayers(tl, LA, LB);
+    const t1 = transition(tl, LA, LB, o.transition, H);
+    const t2 = transition(tl, LB, LA, o.transition, t1 + H);
+    tl.set({}, {}, t2 + H);
+    return tl;
+  });
+  return `<div class="scr" style="${vars(o)}" data-tl="${id}"><div class="lay la">${A}</div><div class="lay lb" style="opacity:0">${B}</div></div>`;
 }
 
 /* Écran d'ordinateur (format capture d'écran) */
@@ -749,8 +784,8 @@ function render() {
   if (k === "accent") h += `<div class="grid">${ACCENTS.map((a) => card(a, state.accent === a.id, sceneHtml(resolve({ accent: a.id })), recoFor("accent") === a.id)).join("")}</div>`;
   if (k === "captions") { const fm = ["F4", "F5"].includes(resolve().format) ? "F1" : resolve().format;
     h += `<div class="grid">${CAPTIONS.map((c) => card(c, state.captions === c.id, sceneHtml(resolve({ captions: c.id, format: fm })), recoFor("captions") === c.id)).join("")}</div>`; }
-  if (k === "textanim") h += `<div class="grid">${TEXTANIM.map((t) => card(t, state.textanim === t.id, sceneHtml(resolve({ textanim: t.id })), recoFor("textanim") === t.id)).join("")}</div>`;
-  if (k === "transition") h += `<div class="grid">${TRANSITIONS.map((t) => card(t, state.transition === t.id, sceneHtml(resolve({ transition: t.id })), recoFor("transition") === t.id)).join("")}</div>`;
+  if (k === "textanim") h += ralentiBtn() + `<div class="grid grand">${TEXTANIM.map((t) => card(t, state.textanim === t.id, textDemoHtml(resolve({ textanim: t.id })), recoFor("textanim") === t.id)).join("")}</div>`;
+  if (k === "transition") h += ralentiBtn() + `<div class="grid grand">${TRANSITIONS.map((t) => card(t, state.transition === t.id, transDemoHtml(resolve({ transition: t.id })), recoFor("transition") === t.id)).join("")}</div>`;
   if (k === "rythme") h += `<div class="grid">${RYTHMES.map((r) => card(r, state.rythme === r.id, sceneHtml(resolve({ rythme: r.id })), recoFor("rythme") === r.id)).join("")}</div>`;
   if (k === "motion") h += `<div class="grid">${MOTION.map((m) => card(m, state.motion.includes(m.id), motionCard(m.id, resolve()), (recoFor("motion") || []).includes(m.id))).join("")}</div>`;
   if (k === "son") h += `<h2>Musique</h2><div class="grid">${MUSIQUES.map((m) => {
@@ -796,6 +831,8 @@ function go(i) { saveText(); state.step = Math.max(0, Math.min(STEPS.length - 1,
 
 function bind(k) {
   $$("#steps button").forEach((b) => (b.onclick = () => go(+b.dataset.i)));
+  const rb = $("#ralenti");
+  if (rb) rb.onclick = () => { RALENTI = !RALENTI; TLS.forEach((x) => x.timeScale(RALENTI ? 0.35 : 1)); rb.classList.toggle("on", RALENTI); rb.textContent = RALENTI ? "Revenir à la vitesse normale" : "Voir au ralenti"; };
   $$(".card").forEach((c) => (c.onclick = (e) => {
     if (e.target.dataset.play) { ecouter(by(MUSIQUES, e.target.dataset.play)); log("son", "écouté " + e.target.dataset.play); e.stopPropagation(); return; }
     const id = c.dataset.id; log(k, id);
